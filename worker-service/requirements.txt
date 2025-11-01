@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pydantic
+psycopg2-binary
+asyncio
+aio_pika              # or other RabbitMQ client library
+pgvector
+python-dotenv
+httpx                 # if you need to call remote APIs
+pydantic-settings
