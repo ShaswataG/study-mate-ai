@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+psycopg2-binary
+pgvector        # Python pgvector helper (Vector class + psycopg2 integration)
+python-dotenv
+pydantic
+httpx
+aiofiles
+langchain     # Optional: if you will use LangChain inside FastAPI (pin to stable)
+typing-extensions
