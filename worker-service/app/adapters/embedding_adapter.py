@@ -3,33 +3,31 @@ from typing import List, Sequence
 import random
 import math
 from app.config import settings
+from abc import ABC, abstractmethod
 
-class EmbeddingProvider:
-    async def embed_texts(self, texts: Sequence[str]) -> List[List[float]]:
-        """Return embeddings for list of texts."""
-        raise NotImplementedError
+class EmbeddingProvider(ABC):
+    """Abstract interface for embedding provider."""
+    
+    @abstractmethod
+    async def embed_query(self, text: str) -> List[float]:
+        """Embed a single query text and return vector."""
+        pass
+    
+    @abstractmethod
+    async def embed_texts(self, texts: List[str]) -> List[List[float]]:
+        """Embed multiple texts in batch and return list of vectors."""
+        pass
+
+
+class OpenAIEmbeddingProvider(EmbeddingProvider):
+    def __init__(self, api_key: str, model: str):
+        self.api_key = api_key
+        self.model = model
 
     async def embed_query(self, text: str) -> List[float]:
-        raise NotImplementedError
+        # TODO: call provider API, return vector
+        return []
 
-
-class MockEmbeddingProvider(EmbeddingProvider):
-    """Returns deterministic pseudo-random vectors for dev/testing."""
-
-    def __init__(self, dim: int = None):
-        self.dim = dim or settings.EMBEDDING_DIM
-
-    async def embed_texts(self, texts: Sequence[str]):
-        return [self._make_vec(t) for t in texts]
-
-    async def embed_query(self, text: str):
-        return self._make_vec(text)
-
-    def _make_vec(self, text: str):
-        # deterministic pseudo-randomish vector from text (not for production)
-        seed = sum(ord(c) for c in text) % 100000
-        rnd = random.Random(seed)
-        vec = [math.sin(seed + i) for i in range(self.dim)]
-        # normalize
-        norm = math.sqrt(sum(x*x for x in vec)) or 1.0
-        return [x / norm for x in vec]
+    async def embed_texts(self, texts: List[str]) -> List[List[float]]:
+        # TODO: call provider API batch, return list of vectors
+        return []
