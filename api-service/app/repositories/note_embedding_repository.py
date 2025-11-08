@@ -6,7 +6,7 @@ from typing import Optional, List
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from app.models import NoteEmbedding  # you’ll need to define this model
+from app.models.note_embedding_model import NoteEmbedding  # you’ll need to define this model
 
 class NoteEmbeddingRepository:
     """Repository for storing/fetching note embeddings."""
@@ -35,8 +35,7 @@ class NoteEmbeddingRepository:
         embedding_vector: List[float],
         status: str = "ready"
     ) -> None:
-        from app.models import NoteEmbedding
-
+    
         obj = NoteEmbedding(
             note_id=note_id,
             embedding=embedding_vector,
