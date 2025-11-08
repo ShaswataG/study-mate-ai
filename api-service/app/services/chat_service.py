@@ -67,8 +67,8 @@ class ChatService:
 
         # 5. persist chat
         # sources can include chunk ids or metadata
-        sources: List[SourceItem] = [
-            {"chunk_id": c["id"], "metadata": c["metadata"]} for c in chunks
+        sources: List[SourceItem] = [   # doubt if the provided object is matching SourceItem]
+            {"id": c["id"], "document_id": document_id, "content": c["text"], "metadata": c["metadata"]} for c in chunks
         ]
         chat = await self.chat_repository.create_chat(
             user_id=user_id,
