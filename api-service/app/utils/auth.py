@@ -19,7 +19,6 @@ def verify_service_token(x_service_auth: str = Header(..., alias="X-Service-Auth
         )
     return True
 
-
 async def verify_clerk_token(token: str | None) -> dict | None:
     """
     Replace this stub with actual Clerk verification.
