@@ -18,7 +18,7 @@ class NoteEmbeddingRepository:
         self, note_id: uuid.UUID
     ) -> Optional[dict]:
         result = await self.db_session.execute(
-            select(NoteEmbedding).where(NoteEmbedding.note_id == note_id)
+            select(NoteEmbedding).where(NoteEmbedding.note_id == note_id).order_by(NoteEmbedding.updated_at.desc())
         )
         embedding_row = result.scalars().first()
         if embedding_row:
