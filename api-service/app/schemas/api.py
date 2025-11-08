@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List, Optional, Any
+from typing import List, Optional, Any, Dict
 from uuid import UUID
 
 class ProcessFileRequest(BaseModel):
@@ -46,3 +46,23 @@ class SourceItem(BaseModel):
     content: str
     score: Optional[float] = None
     metadata: Optional[dict] = None
+
+class NoteAnalysisRequest(BaseModel):
+    note_id: UUID
+    document_id: Optional[UUID] = None
+    score: float
+    summary: Optional[str] = None
+    weak_topics: Optional[List[Dict[str, str]]] = None
+    suggestions: Optional[List[Dict[str, str]]] = None
+    model_meta: Optional[Dict[str, any]] = None
+
+class NoteAnalysisResponse(BaseModel):
+    analysis_id: UUID
+    note_id: UUID
+    score: float
+    summary: Optional[str]
+    weak_topics: List[Dict[str, str]]
+    suggestions: List[Dict[str, str]]
+    model_meta: Dict[str, any]
+    created_at: str
+    status: str
