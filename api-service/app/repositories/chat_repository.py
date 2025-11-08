@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
-from app.models import Chat
+from app.models.chat_model import Chat
 from datetime import datetime
 from typing import List, Optional
 import uuid
