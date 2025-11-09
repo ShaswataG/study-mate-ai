@@ -18,29 +18,34 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 -- ===================================================
--- documents
+-- content_items
 -- ===================================================
-CREATE TABLE IF NOT EXISTS documents (
+CREATE TABLE IF NOT EXISTS content_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id UUID REFERENCES users(id) ON DELETE SET NULL,
   title TEXT,
   file_url TEXT NOT NULL,
   file_size BIGINT,
+  type TEXT NOT NULL DEFAULT 'document',  -- e.g., 'document', 'youtube', 'video', etc.
   mime TEXT,
+  duration_seconds INT,
+  thumbnail_url TEXT,
+  youtube_video_id TEXT,
   status TEXT NOT NULL DEFAULT 'uploaded',  -- uploaded|queued|processing|ready|error
   meta JSONB DEFAULT '{}'::jsonb,
   created_at timestamptz DEFAULT now(),
   updated_at timestamptz DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS idx_documents_owner_id ON documents(owner_id);
-CREATE INDEX IF NOT EXISTS idx_documents_status ON documents(status);
+CREATE INDEX IF NOT EXISTS idx_content_items_owner_id ON content_items(owner_id);
+CREATE INDEX IF NOT EXISTS idx_content_items_status ON content_items(status);
+CREATE INDEX IF NOT EXISTS idx_content_items_type ON content_items(type);
 
 -- ===================================================
 -- chunks (vector store)
 -- ===================================================
 CREATE TABLE IF NOT EXISTS chunks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  document_id UUID REFERENCES documents(id) ON DELETE CASCADE,
+  content_item_id UUID REFERENCES content_items(id) ON DELETE CASCADE,
   chunk_index INT,
   text TEXT,
   metadata JSONB DEFAULT '{}'::jsonb,
@@ -49,7 +54,7 @@ CREATE TABLE IF NOT EXISTS chunks (
   updated_at timestamptz DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_chunks_embedding ON chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
-CREATE INDEX IF NOT EXISTS idx_chunks_document_id ON chunks(document_id);
+CREATE INDEX IF NOT EXISTS idx_chunks_content_item_id ON chunks(content_item_id);
 
 -- ===================================================
 -- jobs
@@ -74,7 +79,7 @@ CREATE INDEX IF NOT EXISTS idx_jobs_job_type ON jobs(job_type);
 CREATE TABLE IF NOT EXISTS chats (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id) ON DELETE SET NULL,
-  document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+  content_item_id UUID REFERENCES content_items(id) ON DELETE SET NULL,
   query TEXT,
   response TEXT,
   sources JSONB DEFAULT '[]'::jsonb,
@@ -82,7 +87,7 @@ CREATE TABLE IF NOT EXISTS chats (
   created_at timestamptz DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_chats_user_id ON chats(user_id);
-CREATE INDEX IF NOT EXISTS idx_chats_document_id ON chats(document_id);
+CREATE INDEX IF NOT EXISTS idx_chats_content_item_id ON chats(content_item_id);
 
 -- ===================================================
 -- notes
@@ -90,7 +95,7 @@ CREATE INDEX IF NOT EXISTS idx_chats_document_id ON chats(document_id);
 CREATE TABLE IF NOT EXISTS notes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id) ON DELETE SET NULL,
-  document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+  content_item_id UUID REFERENCES content_items(id) ON DELETE SET NULL,
   title TEXT,
   text TEXT,
   meta JSONB DEFAULT '{}'::jsonb,
@@ -98,7 +103,7 @@ CREATE TABLE IF NOT EXISTS notes (
   updated_at timestamptz DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_notes_user_id ON notes(user_id);
-CREATE INDEX IF NOT EXISTS idx_notes_document_id ON notes(document_id);
+CREATE INDEX IF NOT EXISTS idx_notes_content_item_id ON notes(content_item_id);
 
 -- ===================================================
 -- note_analysis (analysis results)
@@ -107,7 +112,7 @@ CREATE TABLE IF NOT EXISTS note_analysis (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   note_id UUID REFERENCES notes(id) ON DELETE CASCADE,
   user_id UUID REFERENCES users(id) ON DELETE SET NULL,
-  document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+  content_item_id UUID REFERENCES content_items(id) ON DELETE SET NULL,
   score NUMERIC,
   summary TEXT,
   weak_topics JSONB DEFAULT '[]'::jsonb,
@@ -123,14 +128,14 @@ CREATE INDEX IF NOT EXISTS idx_note_analysis_user_id ON note_analysis(user_id);
 -- ===================================================
 CREATE TABLE IF NOT EXISTS mcq_questions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  document_id UUID REFERENCES documents(id) ON DELETE SET NULL,
+  content_item_id UUID REFERENCES content_items(id) ON DELETE SET NULL,
   question TEXT NOT NULL,
   options JSONB NOT NULL,
   correct_option INT NOT NULL,
   metadata JSONB DEFAULT '{}'::jsonb,
   created_at timestamptz DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS idx_mcq_questions_document_id ON mcq_questions(document_id);
+CREATE INDEX IF NOT EXISTS idx_mcq_questions_content_item_id ON mcq_questions(content_item_id);
 
 -- ===================================================
 -- mcq_responses

@@ -3,20 +3,20 @@ from typing import List, Optional, Any, Dict
 from uuid import UUID
 
 class ProcessFileRequest(BaseModel):
-    document_id: str
+    content_item_id: str
 
 class ChatRequest(BaseModel):
-    document_id: str
+    content_item_id: str
     query: str
     top_k: Optional[int] = 5
 
 class AnalyzeNoteRequest(BaseModel):
     note_id: Optional[str] = None
-    document_id: Optional[str] = None
+    content_item_id: Optional[str] = None
     note_text: Optional[str] = None
 
 class GenerateMCQRequest(BaseModel):
-    document_id: str
+    content_item_id: str
     count: int = 5
     difficulty: Optional[str] = "medium"
 
@@ -42,14 +42,14 @@ class DeleteChatsResponse(BaseModel):
 
 class SourceItem(BaseModel):
     id: Optional[UUID]
-    document_id: Optional[UUID]
+    content_item_id: Optional[UUID]
     content: str
     score: Optional[float] = None
     metadata: Optional[dict] = None
 
 class NoteAnalysisRequest(BaseModel):
     note_id: UUID
-    document_id: Optional[UUID] = None
+    content_item_id: Optional[UUID] = None
     score: float
     summary: Optional[str] = None
     weak_topics: Optional[List[Dict[str, str]]] = None

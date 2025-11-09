@@ -41,38 +41,38 @@ async def post_chat(
     # 2. Delegate to service
     result = await chat_service.handle_chat(
         user_id=x_user_id,
-        document_id=request.document_id,
+        content_item_id=request.content_item_id,
         query=request.query,
         top_k=request.top_k or 5
     )
     return result
 
-@router.get("/list/{document_id}", response_model=ChatListResponse)
+@router.get("/list/{content_item_id}", response_model=ChatListResponse)
 async def list_chats(
-    document_id: UUID,
+    content_item_id: UUID,
     x_service_auth: str = Header(..., alias="X-Service-Auth"),
     x_user_id: UUID = Header(..., alias="X-User-Id"),
     chat_service: ChatService = Depends(get_chat_service),
 ):
     verify_service_token(x_service_auth)
 
-    chat_rows = await chat_service.list_chats_for_document(
+    chat_rows = await chat_service.list_chats_for_content_item(
         user_id=x_user_id,
-        document_id=document_id
+        content_item_id=content_item_id
     )
     return ChatListResponse(chats=chat_rows)
 
-@router.delete("/delete/{document_id}", response_model=DeleteChatsResponse)
+@router.delete("/delete/{content_item_id}", response_model=DeleteChatsResponse)
 async def delete_chats(
-    document_id: UUID,
+    content_item_id: UUID,
     x_service_auth: str = Header(..., alias="X-Service-Auth"),
     x_user_id: UUID = Header(..., alias="X-User-Id"),
     chat_service: ChatService = Depends(get_chat_service),
 ):
     verify_service_token(x_service_auth)
 
-    deleted_count = await chat_service.delete_chats_for_document(
+    deleted_count = await chat_service.delete_chats_for_content_item(
         user_id=x_user_id,
-        document_id=document_id
+        content_item_id=content_item_id
     )
     return DeleteChatsResponse(deleted=deleted_count)

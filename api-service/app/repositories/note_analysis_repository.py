@@ -18,7 +18,7 @@ class NoteAnalysisRepository:
         self,
         note_id: uuid.UUID,
         user_id: uuid.UUID,
-        document_id: Optional[uuid.UUID],
+        content_item_id: Optional[uuid.UUID],
         score: float,
         summary: Optional[str],
         weak_topics: Optional[List[dict]],
@@ -31,7 +31,7 @@ class NoteAnalysisRepository:
         analysis = NoteAnalysis(
             note_id=note_id,
             user_id=user_id,
-            document_id=document_id,
+            content_item_id=content_item_id,
             score=score,
             summary=summary,
             weak_topics=weak_topics or [],

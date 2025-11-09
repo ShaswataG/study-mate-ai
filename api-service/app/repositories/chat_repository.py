@@ -15,7 +15,7 @@ class ChatRepository:
     async def create_chat(
         self,
         user_id: uuid.UUID,
-        document_id: uuid.UUID,
+        content_item_id: uuid.UUID,
         query: str,
         response: str,
         sources: Optional[list] = None,
@@ -26,7 +26,7 @@ class ChatRepository:
         """
         chat = Chat(
             user_id=user_id,
-            document_id=document_id,
+            content_item_id=content_item_id,
             query=query,
             response=response,
             sources=sources or [],
@@ -39,16 +39,16 @@ class ChatRepository:
         await self.db_session.refresh(chat)
         return chat
 
-    async def get_chats_by_document(
-        self, user_id: uuid.UUID, document_id: uuid.UUID
+    async def get_chats_by_content_item(
+        self, user_id: uuid.UUID, content_item_id: uuid.UUID
     ) -> List[Chat]:
         """
-        Fetch all chat entries for a given user and document.
+        Fetch all chat entries for a given user and content item.
         """
         result = await self.db_session.execute(
             select(Chat)
             .where(Chat.user_id == user_id)
-            .where(Chat.document_id == document_id)
+            .where(Chat.content_item_id == content_item_id)
             .order_by(Chat.created_at.desc())
         )
         return result.scalars().all()
@@ -65,16 +65,16 @@ class ChatRepository:
         )
         return result.scalars().all()
 
-    async def delete_chats_by_document(
-        self, user_id: uuid.UUID, document_id: uuid.UUID
+    async def delete_chats_by_content_item(
+        self, user_id: uuid.UUID, content_item_id: uuid.UUID
     ) -> int:
         """
-        Delete all chats for a document (returns deleted count).
+        Delete all chats for a content item (returns deleted count).
         """
         result = await self.db_session.execute(
             delete(Chat)
             .where(Chat.user_id == user_id)
-            .where(Chat.document_id == document_id)
+            .where(Chat.content_item_id == content_item_id)
         )
         await self.db_session.commit()
         return result.rowcount

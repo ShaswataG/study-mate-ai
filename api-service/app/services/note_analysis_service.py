@@ -36,14 +36,14 @@ class NoteAnalysisService:
         self.note_analysis_repo = note_analysis_repository
         self.job_queue = job_queue_adapter
 
-    async def enqueue_note_embedding(self, note_id: uuid.UUID, user_id: uuid.UUID, document_id: uuid.UUID) -> None:
+    async def enqueue_note_embedding(self, note_id: uuid.UUID, user_id: uuid.UUID, content_item_id: uuid.UUID) -> None:
         """Enqueue background job to compute embedding and optionally context."""
         await self.job_queue.enqueue(
             job_type="EMBED_NOTE",
             payload={
                 "note_id": str(note_id),
                 "user_id": str(user_id),
-                "document_id": str(document_id)
+                "content_item_id": str(content_item_id)
             }
         )
 
@@ -53,7 +53,7 @@ class NoteAnalysisService:
         user_id: uuid.UUID
     ) -> NoteAnalysisResponse:
         note_id = request.note_id
-        document_id = request.document_id
+        content_item_id = request.content_item_id
 
         # 1. Check if embedding already exists
         embedding_record = await self.note_embedding_repo.get_embedding(note_id=note_id)
@@ -62,7 +62,7 @@ class NoteAnalysisService:
             # a) compute synchronously
             # b) enqueue background embedding and return "pending"
             # Here we enqueue and return pending
-            await self.enqueue_note_embedding(note_id, user_id, document_id)
+            await self.enqueue_note_embedding(note_id, user_id, content_item_id)
             # Return pending status response (HTTP 202)
             return NoteAnalysisResponse(
                 analysis_id=None,
@@ -80,7 +80,7 @@ class NoteAnalysisService:
 
         # 3. Retrieve relevant chunks
         chunks = await self.vectorstore_adapter.search(
-            document_id=document_id,
+            content_item_id=content_item_id,
             query_embedding=note_embedding,
             k=request.top_k or 5
         )
@@ -106,7 +106,7 @@ class NoteAnalysisService:
         analysis = await self.note_analysis_repo.create_note_analysis(
             note_id=note_id,
             user_id=user_id,
-            document_id=document_id,
+            content_item_id=content_item_id,
             score=score,
             summary=summary,
             weak_topics=weak_topics,

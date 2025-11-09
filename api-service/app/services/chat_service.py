@@ -31,7 +31,7 @@ class ChatService:
     async def handle_chat(
         self,
         user_id: uuid.UUID,
-        document_id: uuid.UUID,
+        content_item_id: uuid.UUID,
         query: str,
         top_k: int = 5
     ) -> ChatResponse:
@@ -49,7 +49,7 @@ class ChatService:
 
         # 2. retrieve relevant chunks
         chunks = await self.vectorstore_adapter.search(
-            document_id=document_id,
+            content_item_id=content_item_id,
             query_embedding=query_embedding,
             k=top_k
         )
@@ -68,11 +68,11 @@ class ChatService:
         # 5. persist chat
         # sources can include chunk ids or metadata
         sources: List[SourceItem] = [   # doubt if the provided object is matching SourceItem]
-            {"id": c["id"], "document_id": document_id, "content": c["text"], "metadata": c["metadata"]} for c in chunks
+            {"id": c["id"], "content_item_id": content_item_id, "content": c["text"], "metadata": c["metadata"]} for c in chunks
         ]
         chat = await self.chat_repository.create_chat(
             user_id=user_id,
-            document_id=document_id,
+            content_item_id=content_item_id,
             query=query,
             response=answer,
             sources=sources,
@@ -101,12 +101,12 @@ class ChatService:
         return prompt
 
     # Additional helper methods if needed, e.g., retrieving chat history:
-    async def list_chats_for_document(
+    async def list_chats_for_content_item(
         self,
         user_id: uuid.UUID,
-        document_id: uuid.UUID
+        content_item_id: uuid.UUID
     ) -> List[Chat]:
-        return await self.chat_repository.get_chats_by_document(user_id, document_id)
+        return await self.chat_repository.get_chats_by_content_item(user_id, content_item_id)
 
     async def get_recent_chats(
         self,
@@ -115,9 +115,9 @@ class ChatService:
     ) -> List[Chat]:
         return await self.chat_repository.get_recent_chats(user_id, limit)
 
-    async def delete_chats_for_document(
+    async def delete_chats_for_content_item(
         self,
         user_id: uuid.UUID,
-        document_id: uuid.UUID
+        content_item_id: uuid.UUID
     ) -> int:
-        return await self.chat_repository.delete_chats_by_document(user_id, document_id)
+        return await self.chat_repository.delete_chats_by_content_item(user_id, content_item_id)
