@@ -91,15 +91,17 @@ class NoteAnalysisService:
         # 4. Build prompt and call LLM
         prompt = self._build_prompt(request.note_text, chunk_texts)
         llm_result = await self.llm_provider.generate(prompt=prompt, **request.options or {})
-        answer = llm_result.answer
+        answer_text = llm_result.answer
         model_meta = llm_result.meta
 
-        # 5. Parse & validate
+        # 5. Parse & validate (assuming LLM returns JSON string)
         try:
-            score = float(answer.get("score"))
-            summary = answer.get("summary")
-            weak_topics = answer.get("weak_topics", [])
-            suggestions = answer.get("suggestions", [])
+            import json
+            answer_data = json.loads(answer_text) if isinstance(answer_text, str) else answer_text
+            score = float(answer_data.get("score", 0))
+            summary = answer_data.get("summary", "")
+            weak_topics = answer_data.get("weak_topics", [])
+            suggestions = answer_data.get("suggestions", [])
         except Exception as e:
             logger.error(f"LLM output invalid: {e}")
             raise ValueError("LLM returned invalid note analysis format")
