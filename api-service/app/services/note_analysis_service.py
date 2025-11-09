@@ -12,8 +12,10 @@ from app.adapters.embedding_adapter import EmbeddingProvider
 from app.adapters.vectorstore_adapter import VectorStoreAdapter
 from app.adapters.llm_adapter import LLMProvider
 from app.schemas.api import NoteAnalysisRequest, NoteAnalysisResponse
-from app.utils.logger import logger
+import logging
 from app.adapters.job_queue_adapter import JobQueueAdapter
+
+logger = logging.getLogger(__name__)
 
 class NoteAnalysisService:
     def __init__(
