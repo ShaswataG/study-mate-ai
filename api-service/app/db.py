@@ -3,6 +3,8 @@ import asyncio
 import psycopg2
 from psycopg2.pool import ThreadedConnectionPool
 from typing import Any
+from contextlib import asynccontextmanager
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from .config import settings
 
 # configure pool size as needed
@@ -53,3 +55,17 @@ async def run_db(fn, *args, **kwargs):
                 _release_conn(conn)
 
     return await loop.run_in_executor(None, _inner)
+
+
+# Create async engine for SQLAlchemy
+engine = create_async_engine(settings.DATABASE_URL, echo=False)
+AsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+@asynccontextmanager
+async def get_db_session():
+    """Async context manager for database sessions."""
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+        finally:
+            await session.close()
