@@ -10,18 +10,19 @@ from app.db import get_db_session
 from app.repositories.note_embedding_repository import NoteEmbeddingRepository
 from app.repositories.note_context_repository import NoteContextRepository
 from app.repositories.note_analysis_repository import NoteAnalysisRepository
-from app.adapters.embedding_adapter import EmbeddingProvider
-from app.adapters.vectorstore_adapter import VectorStoreAdapter
-from app.adapters.llm_adapter import LLMProvider
+from app.adapters.embedding_adapter import EmbeddingProvider, OpenAIEmbeddingProvider
+from app.adapters.vectorstore_adapter import VectorStoreAdapter, PostgresPgVectorAdapter
+from app.adapters.llm_adapter import LLMProvider, OpenAILLMProvider
 from app.adapters.job_queue_adapter import JobQueueAdapter
 from app.utils.auth import verify_service_token
 
 router = APIRouter(prefix="", tags=["note-analysis"])
 
 async def get_note_analysis_service(db_session=Depends(get_db_session)) -> NoteAnalysisService:
-    embedding_provider = EmbeddingProvider()
-    vectorstore_adapter = VectorStoreAdapter(db_session=db_session)
-    llm_provider = LLMProvider()
+    # TODO: Get API keys and models from config
+    embedding_provider = OpenAIEmbeddingProvider(api_key="", model="text-embedding-ada-002")
+    vectorstore_adapter = PostgresPgVectorAdapter(db_session=db_session)
+    llm_provider = OpenAILLMProvider(api_key="", model="gpt-4")
     embedding_repo = NoteEmbeddingRepository(db_session=db_session)
     context_repo = NoteContextRepository(db_session=db_session)
     analysis_repo = NoteAnalysisRepository(db_session=db_session)

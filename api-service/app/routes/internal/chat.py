@@ -6,18 +6,19 @@ from uuid import UUID
 from app.schemas.api import ChatRequest, ChatResponse, ChatListResponse, DeleteChatsResponse
 from app.services.chat_service import ChatService
 from app.db import get_db_session
-from app.adapters.embedding_adapter import EmbeddingProvider
-from app.adapters.vectorstore_adapter import VectorStoreAdapter
-from app.adapters.llm_adapter import LLMProvider
+from app.adapters.embedding_adapter import EmbeddingProvider, OpenAIEmbeddingProvider
+from app.adapters.vectorstore_adapter import VectorStoreAdapter, PostgresPgVectorAdapter
+from app.adapters.llm_adapter import LLMProvider, OpenAILLMProvider
 from app.repositories.chat_repository import ChatRepository
 from app.utils.auth import verify_service_token
 
 router = APIRouter(prefix="", tags=["chat"])
 
 async def get_chat_service(db_session=Depends(get_db_session)) -> ChatService:
-    embedding_provider = EmbeddingProvider()
-    vectorstore_adapter = VectorStoreAdapter(db_session=db_session)
-    llm_provider = LLMProvider()
+    # TODO: Get API keys and models from config
+    embedding_provider = OpenAIEmbeddingProvider(api_key="", model="text-embedding-ada-002")
+    vectorstore_adapter = PostgresPgVectorAdapter(db_session=db_session)
+    llm_provider = OpenAILLMProvider(api_key="", model="gpt-4")
     chat_repo = ChatRepository(db_session)
     service = ChatService(
         db_session=db_session,
