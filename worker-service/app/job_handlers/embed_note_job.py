@@ -20,11 +20,11 @@ async def handle_embed_note_job(payload: dict):
     """
     Job handler for job_type = "EMBED_NOTE".
     Payload example:
-      { "note_id": "<uuid>", "user_id": "<uuid>", "document_id": "<uuid>" }
+      { "note_id": "<uuid>", "user_id": "<uuid>", "content_item_id": "<uuid>" }
     """
     try:
         note_id = UUID(payload["note_id"])
-        document_id = UUID(payload["document_id"])
+        content_item_id = UUID(payload["content_item_id"])
         # user_id may be used for auditing/logging if needed
         # user_id = UUID(payload["user_id"])
     except Exception as e:
@@ -64,7 +64,7 @@ async def handle_embed_note_job(payload: dict):
 
     # 4. (Optional) Pre-search context for note
     vectorstore = VectorStoreAdapter(session=session)
-    chunks = await vectorstore.search(document_id=document_id, query_embedding=embedding_vector, k=5)
+    chunks = await vectorstore.search(content_item_id=content_item_id, query_embedding=embedding_vector, k=5)
     context_repo = NoteContextRepository(session)
     await context_repo.store_context_chunks(note_id=note_id, context_chunks=chunks)
 

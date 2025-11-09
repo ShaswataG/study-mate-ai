@@ -25,7 +25,7 @@ class NoteAnalysis(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     note_id = Column(UUID(as_uuid=True), ForeignKey("notes.id", ondelete="CASCADE"), nullable=False)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
-    document_id = Column(UUID(as_uuid=True), ForeignKey("documents.id"), nullable=True)
+    content_item_id = Column(UUID(as_uuid=True), ForeignKey("content_items.id"), nullable=True)
     score = Column(Numeric, nullable=True)
     summary = Column(Text, nullable=True)
     weak_topics = Column(JSON, nullable=False, server_default="[]")

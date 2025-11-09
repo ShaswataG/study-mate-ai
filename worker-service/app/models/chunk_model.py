@@ -23,7 +23,7 @@ class Chunk(Base):
     __tablename__ = "chunks"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    document_id = Column(UUID(as_uuid=True), ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    content_item_id = Column(UUID(as_uuid=True), ForeignKey("content_items.id", ondelete="CASCADE"), nullable=False)
     chunk_index = Column(Integer, nullable=True)
     text = Column(Text, nullable=True)
     metadata = Column(JSON, nullable=False, server_default="{}")

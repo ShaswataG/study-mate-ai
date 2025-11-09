@@ -8,14 +8,14 @@ def _upsert_chunks(conn, cur, chunks: List[Dict[str, Any]]):
     """
     chunks: list of dicts with keys:
       - id (uuid string)
-      - document_id (uuid)
+      - content_item_id (uuid)
       - chunk_index (int)
       - text (str)
       - embedding (list[float])
       - metadata (json serializable)
     """
     sql = """
-    INSERT INTO chunks (id, document_id, chunk_index, text, metadata, embedding, created_at, updated_at)
+    INSERT INTO chunks (id, content_item_id, chunk_index, text, metadata, embedding, created_at, updated_at)
     VALUES (%s, %s, %s, %s, %s, %s, now(), now())
     ON CONFLICT (id) DO UPDATE
       SET text = EXCLUDED.text,
@@ -26,7 +26,7 @@ def _upsert_chunks(conn, cur, chunks: List[Dict[str, Any]]):
     for ch in chunks:
         cur.execute(sql, (
             ch["id"],
-            ch["document_id"],
+            ch["content_item_id"],
             ch.get("chunk_index"),
             ch["text"],
             psycopg2.extras.Json(ch.get("metadata", {})),
@@ -41,11 +41,11 @@ async def upsert_chunks(chunks: List[Dict[str, Any]]):
 
 def _search_by_vector(conn, cur, vector, top_k: int = 5):
     """
-    Returns rows: id, document_id, text, metadata, distance
+    Returns rows: id, content_item_id, text, metadata, distance
     Uses pgvector '<->' operator (distance).
     """
     sql = """
-    SELECT id, document_id, text, metadata, embedding <-> %s AS distance
+    SELECT id, content_item_id, text, metadata, embedding <-> %s AS distance
     FROM chunks
     ORDER BY embedding <-> %s
     LIMIT %s;
@@ -61,7 +61,7 @@ async def search_by_vector(vector: List[float], top_k: int = 5):
     for r in rows:
         result.append({
             "id": r[0],
-            "document_id": r[1],
+            "content_item_id": r[1],
             "text": r[2],
             "metadata": r[3],
             "distance": r[4],

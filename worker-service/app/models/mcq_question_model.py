@@ -23,7 +23,7 @@ class MCQQuestion(Base):
     __tablename__ = "mcq_questions"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    document_id = Column(UUID(as_uuid=True), ForeignKey("documents.id"), nullable=True)
+    content_item_id = Column(UUID(as_uuid=True), ForeignKey("content_items.id"), nullable=True)
     question = Column(Text, nullable=False)
     options = Column(JSON, nullable=False)
     correct_option = Column(Integer, nullable=False)

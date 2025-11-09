@@ -24,7 +24,7 @@ class Note(Base):
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
-    document_id = Column(UUID(as_uuid=True), ForeignKey("documents.id"), nullable=True)
+    content_item_id = Column(UUID(as_uuid=True), ForeignKey("content_items.id"), nullable=True)
     title = Column(Text, nullable=True)
     text = Column(Text, nullable=True)
     meta = Column(JSON, nullable=False, server_default="{}")
