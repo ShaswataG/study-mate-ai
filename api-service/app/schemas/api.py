@@ -22,7 +22,7 @@ class GenerateMCQRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     chat_id: str
-    respose: str
+    response: str
     sources: List[dict]
     model_meta: Optional[dict] = None
 
@@ -50,19 +50,17 @@ class SourceItem(BaseModel):
 class NoteAnalysisRequest(BaseModel):
     note_id: UUID
     content_item_id: Optional[UUID] = None
-    score: float
-    summary: Optional[str] = None
-    weak_topics: Optional[List[Dict[str, str]]] = None
-    suggestions: Optional[List[Dict[str, str]]] = None
-    model_meta: Optional[Dict[str, any]] = None
+    note_text: str
+    top_k: Optional[int] = 5
+    options: Optional[Dict[str, Any]] = None
 
 class NoteAnalysisResponse(BaseModel):
-    analysis_id: UUID
+    analysis_id: Optional[UUID] = None
     note_id: UUID
-    score: float
-    summary: Optional[str]
-    weak_topics: List[Dict[str, str]]
-    suggestions: List[Dict[str, str]]
-    model_meta: Dict[str, any]
-    created_at: str
+    score: Optional[float] = None
+    summary: Optional[str] = None
+    weak_topics: List[Dict[str, str]] = []
+    suggestions: List[Dict[str, str]] = []
+    model_meta: Dict[str, Any] = {}
+    created_at: Optional[str] = None
     status: str
