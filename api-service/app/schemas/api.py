@@ -62,7 +62,7 @@ class SourceItem(BaseModel):
 class NoteAnalysisRequest(BaseModel):
     note_id: UUID
     content_item_id: Optional[UUID] = None
-    note_text: str
+    note_text: str = ""
     top_k: Optional[int] = 5
     options: Optional[Dict[str, Any]] = None
 

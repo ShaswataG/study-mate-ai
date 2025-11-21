@@ -3,6 +3,7 @@
 import uuid
 from typing import Optional, List
 from datetime import datetime
+import json
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.note_embedding_repository import NoteEmbeddingRepository
@@ -40,14 +41,19 @@ class NoteAnalysisService:
 
     async def enqueue_note_embedding(self, note_id: uuid.UUID, user_id: uuid.UUID, content_item_id: uuid.UUID) -> None:
         """Enqueue background job to compute embedding and optionally context."""
-        await self.job_queue.enqueue(
-            job_type="EMBED_NOTE",
-            payload={
-                "note_id": str(note_id),
-                "user_id": str(user_id),
-                "content_item_id": str(content_item_id)
-            }
-        )
+        try:
+            await self.job_queue.enqueue(
+                job_type="EMBED_NOTE",
+                payload={
+                    "note_id": str(note_id),
+                    "user_id": str(user_id),
+                    "content_item_id": str(content_item_id)
+                }
+            )
+            logger.info(f"Note embedding job enqueued for note_id: {note_id}")
+        except Exception as e:
+            logger.error(f"Failed to enqueue note embedding job for note_id {note_id}: {e}")
+            raise
 
     async def analyze_and_store(
         self,
@@ -58,7 +64,12 @@ class NoteAnalysisService:
         content_item_id = request.content_item_id
 
         # 1. Check if embedding already exists
-        embedding_record = await self.note_embedding_repo.get_embedding(note_id=note_id)
+        try:
+            embedding_record = await self.note_embedding_repo.get_embedding(note_id=note_id)
+        except Exception as e:
+            logger.error(f"Failed to retrieve embedding for note_id {note_id}: {e}")
+            raise
+        
         if not embedding_record or embedding_record["status"] != "ready":
             # Embedding not ready => we could either:
             # a) compute synchronously
@@ -81,22 +92,29 @@ class NoteAnalysisService:
         note_embedding = embedding_record["embedding"]
 
         # 3. Retrieve relevant chunks
-        chunks = await self.vectorstore_adapter.search(
-            content_item_id=content_item_id,
-            query_embedding=note_embedding,
-            k=request.top_k or 5
-        )
-        chunk_texts = [c["text"] for c in chunks]
+        try:
+            chunks = await self.vectorstore_adapter.search(
+                content_item_id=content_item_id,
+                query_embedding=note_embedding,
+                k=request.top_k or 5
+            )
+            chunk_texts = [c["text"] for c in chunks]
+        except Exception as e:
+            logger.error(f"Failed to search vectors for note_id {note_id}: {e}")
+            raise
 
         # 4. Build prompt and call LLM
         prompt = self._build_prompt(request.note_text, chunk_texts)
-        llm_result = await self.llm_provider.generate(prompt=prompt, **request.options or {})
+        try:
+            llm_result = await self.llm_provider.generate(prompt=prompt, **request.options or {})
+        except Exception as e:
+            logger.error(f"LLM generation failed for note_id {note_id}: {e}")
+            raise
         answer_text = llm_result.answer
         model_meta = llm_result.meta
 
         # 5. Parse & validate (assuming LLM returns JSON string)
         try:
-            import json
             answer_data = json.loads(answer_text) if isinstance(answer_text, str) else answer_text
             score = float(answer_data.get("score", 0))
             summary = answer_data.get("summary", "")
@@ -107,20 +125,25 @@ class NoteAnalysisService:
             raise ValueError("LLM returned invalid note analysis format")
 
         # 6. Persist analysis
-        analysis = await self.note_analysis_repo.create_note_analysis(
-            note_id=note_id,
-            user_id=user_id,
-            content_item_id=content_item_id,
-            score=score,
-            summary=summary,
-            weak_topics=weak_topics,
-            suggestions=suggestions,
-            model_meta=model_meta
-        )
+        try:
+            analysis = await self.note_analysis_repo.create_note_analysis(
+                note_id=note_id,
+                user_id=user_id,
+                content_item_id=content_item_id,
+                score=score,
+                summary=summary,
+                weak_topics=weak_topics,
+                suggestions=suggestions,
+                model_meta=model_meta
+            )
+            logger.info(f"Note analysis persisted successfully for note_id: {note_id}")
+        except Exception as e:
+            logger.error(f"Failed to persist note analysis for note_id {note_id}: {e}")
+            raise
 
         return NoteAnalysisResponse(
-            analysis_id=str(analysis.id),
-            note_id=str(note_id),
+            analysis_id=analysis.id,
+            note_id=note_id,
             score=analysis.score,
             summary=analysis.summary,
             weak_topics=analysis.weak_topics,

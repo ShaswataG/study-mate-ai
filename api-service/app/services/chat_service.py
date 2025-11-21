@@ -45,14 +45,26 @@ class ChatService:
          - return answer and sources
         """
         # 1. embed the query
-        query_embedding = await self.embedding_provider.embed_query(query)
+        try:
+            query_embedding = await self.embedding_provider.embed_query(query)
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Failed to embed query for user {user_id}: {e}")
+            raise
 
         # 2. retrieve relevant chunks
-        chunks = await self.vectorstore_adapter.search(
-            content_item_id=content_item_id,
-            query_embedding=query_embedding,
-            k=top_k
-        )
+        try:
+            chunks = await self.vectorstore_adapter.search(
+                content_item_id=content_item_id,
+                query_embedding=query_embedding,
+                k=top_k
+            )
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Failed to search vector store for content_item {content_item_id}: {e}")
+            raise
 
         # e.g., chunks is List[ dict{id, text, metadata} ]
         # 3. build prompt (this logic may be internal to LLMAdapter or here)
@@ -61,29 +73,41 @@ class ChatService:
         prompt = self._build_prompt(query, chunk_texts)
 
         # 4. call LLM
-        llm_result = await self.llm_provider.generate(prompt=prompt)
-        answer = llm_result.answer
-        model_meta = llm_result.meta  # tokens used, cost, model name etc
+        try:
+            llm_result = await self.llm_provider.generate(prompt=prompt)
+            answer = llm_result.answer
+            model_meta = llm_result.meta  # tokens used, cost, model name etc
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"LLM generation failed for user {user_id}: {e}")
+            raise
 
         # 5. persist chat
         # sources can include chunk ids or metadata
-        sources: List[SourceItem] = [   # doubt if the provided object is matching SourceItem]
-            {"id": c["id"], "content_item_id": content_item_id, "content": c["text"], "metadata": c["metadata"]} for c in chunks
+        sources_dict = [
+            {"id": c.get("id"), "content_item_id": content_item_id, "content": c["text"], "metadata": c.get("metadata", {})} for c in chunks
         ]
-        chat = await self.chat_repository.create_chat(
-            user_id=user_id,
-            content_item_id=content_item_id,
-            query=query,
-            response=answer,
-            sources=sources,
-            model_meta=model_meta,
-        )
+        try:
+            chat = await self.chat_repository.create_chat(
+                user_id=user_id,
+                content_item_id=content_item_id,
+                query=query,
+                response=answer,
+                sources=sources_dict,
+                model_meta=model_meta,
+            )
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Failed to persist chat for user {user_id}: {e}")
+            raise
 
         # 6. prepare response
         response_model = ChatResponse(
             chat_id=str(chat.id),
             response=answer,
-            sources=sources,
+            sources=sources_dict,
             model_meta=model_meta
         )
         return response_model

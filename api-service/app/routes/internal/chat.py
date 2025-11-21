@@ -39,10 +39,16 @@ async def post_chat(
     # 1. verify that the calling service is authorized
     verify_service_token(x_service_auth)
 
-    # 2. Delegate to service
+    # 2. Convert content_item_id from string to UUID
+    try:
+        content_item_uuid = UUID(request.content_item_id)
+    except (ValueError, AttributeError) as e:
+        raise HTTPException(status_code=400, detail=f"Invalid content_item_id: {e}")
+    
+    # 3. Delegate to service
     result = await chat_service.handle_chat(
         user_id=x_user_id,
-        content_item_id=request.content_item_id,
+        content_item_id=content_item_uuid,
         query=request.query,
         top_k=request.top_k or 5
     )

@@ -19,7 +19,7 @@ class ContentItemRepository:
         item = ContentItem(
             owner_id=owner_id,
             type=type,
-            file_url=file_url,
+            file_url=file_url or "",  # Provide empty string for YouTube type
             youtube_video_id=youtube_url,
             status=status,
             created_at=datetime.utcnow(),
