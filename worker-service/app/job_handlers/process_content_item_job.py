@@ -22,20 +22,38 @@ async def handle_process_content_item_job(payload: dict):
         logger.error(f"Invalid payload for PROCESS_CONTENT_ITEM: {payload} – error: {e}")
         return
 
-    async with get_db_session() as session:
-        ci_repo = ContentItemRepository(session)
-        # Set status = "processing"
-        await ci_repo.update_status(content_item_id, status="processing")
+    try:
+        async with get_db_session() as session:
+            ci_repo = ContentItemRepository(session)
+            # Set status = "processing"
+            try:
+                await ci_repo.update_status(content_item_id, status="processing")
+                logger.info(f"Status updated to 'processing' for content_item_id {content_item_id}")
+            except Exception as e:
+                logger.error(f"Failed to update status to 'processing' for content_item_id {content_item_id}: {e}")
+                raise
 
-        service = ContentProcessingServiceFactory.get_service(content_type, session)
-        try:
-            await service.process(content_item_id)
-        except Exception as e:
-            logger.error(f"Processing failed for content_item_id {content_item_id}: {e}")
-            # On failure, set status = "error"
-            await ci_repo.update_status(content_item_id, status="error")
-        else:
-            # On success
-            await ci_repo.update_status(content_item_id, status="ready")
+            service = ContentProcessingServiceFactory.get_service(content_type, session)
+            try:
+                await service.process(content_item_id)
+            except Exception as e:
+                logger.error(f"Processing failed for content_item_id {content_item_id}: {e}")
+                # On failure, set status = "error"
+                try:
+                    await ci_repo.update_status(content_item_id, status="error")
+                except Exception as update_error:
+                    logger.error(f"Failed to update status to 'error' for content_item_id {content_item_id}: {update_error}")
+                raise
+            else:
+                # On success
+                try:
+                    await ci_repo.update_status(content_item_id, status="ready")
+                    logger.info(f"Status updated to 'ready' for content_item_id {content_item_id}")
+                except Exception as e:
+                    logger.error(f"Failed to update status to 'ready' for content_item_id {content_item_id}: {e}")
+                    raise
+    except Exception as e:
+        logger.error(f"PROCESS_CONTENT_ITEM job failed for content_item_id {content_item_id}: {e}")
+        raise
 
     logger.info(f"PROCESS_CONTENT_ITEM job completed for content_item_id {content_item_id}")
