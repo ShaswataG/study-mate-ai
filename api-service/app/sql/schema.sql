@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS content_items (
   duration_seconds INT,
   thumbnail_url TEXT,
   youtube_video_id TEXT,
+  transcript_uri TEXT NULL,
   status TEXT NOT NULL DEFAULT 'uploaded',  -- uploaded|queued|processing|ready|error
   meta JSONB DEFAULT '{}'::jsonb,
   created_at timestamptz DEFAULT now(),

@@ -40,5 +40,6 @@ class ContentItem(Base):
     duration_seconds = Column(Integer, nullable=True)
     thumbnail_url = Column(Text, nullable=True)
     youtube_video_id = Column(Text, nullable=True)
+    transcript_uri = Column(Text, nullable=True)
 
     
