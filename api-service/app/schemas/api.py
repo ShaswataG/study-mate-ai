@@ -1,9 +1,21 @@
 from pydantic import BaseModel
 from typing import List, Optional, Any, Dict
 from uuid import UUID
+from pydantic import BaseModel, HttpUrl
 
 class ProcessFileRequest(BaseModel):
     content_item_id: str
+
+class ContentItemCreateRequest(BaseModel):
+    type: str  # "document" | "video" | "youtube"
+    # file or youtube_url will come from form fields
+
+class ContentItemResponse(BaseModel):
+    content_item_id: UUID
+    file_url: Optional[HttpUrl]
+    youtube_url: Optional[HttpUrl]
+    type: str
+    status: str
 
 class ChatRequest(BaseModel):
     content_item_id: str
