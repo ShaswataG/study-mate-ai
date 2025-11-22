@@ -7,7 +7,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/internal/notes", tags=["notes"])
+router = APIRouter(prefix="", tags=["notes"])
 
 async def get_note_service() -> NoteService:
     return NoteService()

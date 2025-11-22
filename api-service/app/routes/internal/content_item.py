@@ -9,7 +9,7 @@ from app.utils.auth import verify_service_token
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/internal/content-items", tags=["content-items"])
+router = APIRouter(prefix="", tags=["content-items"])
 
 async def get_content_item_service() -> ContentItemService:
     return ContentItemService()
