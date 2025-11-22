@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional, Any, Dict
 from uuid import UUID
 from pydantic import BaseModel, HttpUrl
@@ -21,6 +21,28 @@ class ChatRequest(BaseModel):
     content_item_id: str
     query: str
     top_k: Optional[int] = 5
+
+class NoteCreateRequest(BaseModel):
+    content_item_id: UUID
+    title: str = Field(..., min_length=1, max_length=255)
+    text: str = Field(..., min_length=1)
+
+    class Config:
+        schema_extra = {
+            "example": {
+                "content_item_id": "f47ac10b-58cc-4372a5670e02b2c3d479",
+                "title": "Chapter 1 Notes",
+                "text": "<p>This is my rich text note content…</p>"
+            }
+        }
+
+class NoteResponse(BaseModel):
+    note_id: UUID
+    content_item_id: UUID
+    title: str
+    text: str
+    created_at: str
+    updated_at: Optional[str]
 
 class AnalyzeNoteRequest(BaseModel):
     note_id: Optional[str] = None
